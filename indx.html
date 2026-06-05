@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Parking</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#0b1220;
+  font-family:Arial;
+}
+
+.card{
+  width:280px;
+  height:480px;
+  background:#ffffff;
+  border-radius:28px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.4);
+  padding:20px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* BLUETOOTH ICON */
+.bt{
+  position:absolute;
+  top:15px;
+  left:15px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:2px solid #ddd;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+}
+
+/* BRAND */
+.brand{
+  margin-top:10px;
+  font-size:14px;
+  font-weight:bold;
+  color:#2563eb;
+}
+
+/* TITLE */
+h2{
+  margin-top:10px;
+  font-size:20px;
+}
+
+/* BUTTONS */
+.btn{
+  width:80px;
+  height:80px;
+  border:none;
+  border-radius:50%;
+  color:white;
+  font-size:30px;
+  cursor:pointer;
+  box-shadow:0 10px 20px rgba(0,0,0,0.2);
+}
+
+.up{ background:#22c55e; }
+.stop{ background:#ef4444; }
+.down{ background:#3b82f6; }
+
+.controls{
+  margin-top:25px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+}
+
+/* 🔴 PUSH STATUS TO BOTTOM */
+.status-wrapper{
+  margin-top:auto;
+  text-align:center;
+}
+
+.sub{
+  font-size:14px;
+  font-weight:600;
+  color:#555;
+}
+
+#value{
+  margin-top:5px;
+  font-size:30px;
+  font-weight:bold;
+  color:#111;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="bt">📶</div>
+
+  <!-- BRAND -->
+  <div class="brand">KAAMAA TECH</div>
+
+  <h2>SMART PARKING</h2>
+
+  <div class="controls">
+
+    <button class="btn up" onclick="sendCmd('UP')">↑</button>
+    <button class="btn stop" onclick="sendCmd('STOP')">■</button>
+    <button class="btn down" onclick="sendCmd('DOWN')">↓</button>
+
+  </div>
+
+  <!-- 🔴 THIS IS NOW AT BOTTOM -->
+  <div class="status-wrapper">
+    <div class="sub">CURRENT STATUS</div>
+    <div id="value">0.0</div>
+  </div>
+
+</div>
+
+<script>
+
+let device;
+let characteristic;
+
+const SERVICE_UUID = "0000FFE0-0000-1000-8000-00805F9B34FB";
+const CHAR_UUID    = "0000FFE1-0000-1000-8000-00805F9B34FB";
+async function connectBLE(){
+  device = await navigator.bluetooth.requestDevice({
+    filters: [{ services: [SERVICE_UUID] }]
+  });
+
+  const server = await device.gatt.connect();
+  const service = await server.getPrimaryService(SERVICE_UUID);
+  characteristic = await service.getCharacteristic(CHAR_UUID);
+}
+
+async function sendCmd(cmd){
+
+  if(!characteristic) await connectBLE();
+
+  document.getElementById("value").innerText = cmd;
+
+  let data = new TextEncoder().encode(cmd);
+  characteristic.writeValue(data);
+}
+
+</script>
+
+</body>
+</html>
